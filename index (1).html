@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PartsBridge MVP</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=DM+Mono&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sora',sans-serif;background:#f0ede6;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem}
+.card{background:#fff;border-radius:14px;padding:1.5rem;width:100%;max-width:480px;box-shadow:0 2px 20px rgba(0,0,0,0.08)}
+.logo{display:flex;align-items:center;gap:8px;margin-bottom:1.25rem}
+.logo-box{width:32px;height:32px;background:#E8500A;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.logo-box svg{width:18px;height:18px;fill:white}
+.logo span{font-size:16px;font-weight:600}
+.logo small{font-size:11px;color:#888;display:block;margin-top:1px}
+h2{font-size:15px;font-weight:600;margin-bottom:.25rem}
+p.sub{font-size:12px;color:#888;margin-bottom:1rem}
+.row{display:flex;gap:8px;margin-bottom:.75rem}
+input{flex:1;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.5px;outline:none;text-transform:uppercase}
+input:focus{border-color:#E8500A}
+button.primary{background:#E8500A;color:white;border:none;padding:10px 16px;border-radius:8px;font-family:'Sora',sans-serif;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+button.primary:hover{opacity:.88}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem}
+.pre{font-size:11px;padding:3px 9px;border:1px solid #ddd;border-radius:20px;cursor:pointer;color:#666;background:#fafafa;font-family:'DM Mono',monospace}
+.pre:hover{border-color:#E8500A;color:#E8500A}
+.divider{height:1px;background:#eee;margin:1rem 0}
+#result{display:none}
+.car-banner{background:#FDF0EA;border-radius:8px;padding:.75rem 1rem;margin-bottom:1rem;display:flex;align-items:center;gap:10px}
+.car-banner h3{font-size:14px;font-weight:600;color:#1a1a1a}
+.car-banner p{font-size:11px;color:#888;margin-top:2px}
+.verified{font-size:10px;background:#E1F5EE;color:#0F6E56;padding:2px 7px;border-radius:20px;font-weight:500;margin-top:4px;display:inline-block}
+.parts-label{font-size:11px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.5rem}
+.part{display:flex;align-items:center;justify-content:space-between;padding:.65rem .85rem;border:1px solid #eee;border-radius:8px;margin-bottom:6px;cursor:pointer;transition:border-color .15s}
+.part:hover{border-color:#E8500A;background:#FDF0EA}
+.part-name{font-size:13px;font-weight:500}
+.part-sku{font-size:10px;color:#aaa;font-family:'DM Mono',monospace;margin-top:2px}
+.part-right{text-align:right}
+.part-price{font-size:14px;font-weight:600;color:#E8500A}
+.part-stock{font-size:10px;color:#1D9E75;margin-top:2px}
+.toast{display:none;margin-top:.75rem;background:#E1F5EE;border-radius:8px;padding:.75rem 1rem;font-size:13px;color:#0F6E56;text-align:center}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="logo-box">
+      <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+    </div>
+    <div>
+      <span>PartsBridge</span>
+      <small>Musaffah Auto Marketplace</small>
+    </div>
+  </div>
+
+  <h2>Find parts instantly — no phone calls</h2>
+  <p class="sub">Enter your VIN to see compatible parts from nearby suppliers</p>
+
+  <div class="row">
+    <input id="vin" maxlength="17" placeholder="ENTER VIN NUMBER" oninput="this.value=this.value.toUpperCase()"/>
+    <button class="primary" onclick="search()">Search</button>
+  </div>
+
+  <div class="presets">
+    <span style="font-size:11px;color:#bbb;padding:3px 0">Try:</span>
+    <div class="pre" onclick="fill('WBAJB9C51JB038291')">BMW 530i</div>
+    <div class="pre" onclick="fill('JN1AZ4EH2FM450739')">Nissan Patrol</div>
+    <div class="pre" onclick="fill('1HGCM82633A004352')">Toyota Camry</div>
+  </div>
+
+  <div id="result">
+    <div class="divider"></div>
+    <div class="car-banner">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#E8500A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 17H3a2 2 0 01-2-2v-4l2.5-5h13l2.5 5V15a2 2 0 01-2 2h-2"/>
+        <circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/>
+      </svg>
+      <div>
+        <h3 id="carName">—</h3>
+        <p id="carInfo">—</p>
+        <span class="verified">✓ VIN Verified</span>
+      </div>
+    </div>
+    <div class="parts-label">Compatible parts in stock nearby</div>
+    <div id="partsGrid"></div>
+    <div class="toast" id="toast">✓ Quote requested! Supplier will confirm in &lt;2 min.</div>
+  </div>
+</div>
+
+<script>
+const CARS={
+  'WBAJB9C51JB038291':{name:'2018 BMW 530i xDrive',info:'2.0L Turbo · Musaffah delivery available'},
+  'JN1AZ4EH2FM450739':{name:'2015 Nissan Patrol V8',info:'5.6L V8 · Musaffah delivery available'},
+  '1HGCM82633A004352':{name:'2003 Toyota Camry',info:'2.4L · Musaffah delivery available'}
+};
+const PARTS=[
+  {name:'MAF Sensor',sku:'22680-7S000',price:'AED 285',stock:'In stock · 1.2 km away'},
+  {name:'Brake Pad Set (Front)',sku:'D1060-JK00A',price:'AED 190',stock:'In stock · 0.7 km away'},
+  {name:'Oxygen Sensor',sku:'22693-EA000',price:'AED 155',stock:'In stock · 2.8 km away'},
+  {name:'Fuel Injector',sku:'16600-JK20A',price:'AED 340',stock:'Low stock · 1.2 km away'},
+];
+function fill(v){document.getElementById('vin').value=v;}
+function search(){
+  const v=document.getElementById('vin').value.trim();
+  if(v.length<17){alert('Please enter a 17-character VIN.');return;}
+  const car=CARS[v]||{name:'Toyota Land Cruiser 200',info:'4.5L V8 Diesel · Musaffah delivery available'};
+  document.getElementById('carName').textContent=car.name;
+  document.getElementById('carInfo').textContent=car.info;
+  const grid=document.getElementById('partsGrid');
+  grid.innerHTML='';
+  PARTS.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='part';
+    d.innerHTML='<div><div class="part-name">'+p.name+'</div><div class="part-sku">'+p.sku+'</div></div><div class="part-right"><div class="part-price">'+p.price+'</div><div class="part-stock">● '+p.stock+'</div></div>';
+    d.onclick=()=>{
+      document.getElementById('toast').style.display='block';
+      d.style.borderColor='#1D9E75';d.style.background='#E1F5EE';
+    };
+    grid.appendChild(d);
+  });
+  document.getElementById('result').style.display='block';
+  document.getElementById('toast').style.display='none';
+}
+</script>
+</body>
+</html>
